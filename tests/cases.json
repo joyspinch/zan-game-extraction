@@ -1,0 +1,32 @@
+{
+  "extraction_inventory": {
+    "arc": true,
+    "out": "tests/conformance/extraction_inventory.out",
+    "src": "tests/conformance/extraction_inventory.zan"
+  },
+  "extraction_market": {
+    "arc": true,
+    "out": "tests/conformance/extraction_market.out",
+    "src": "tests/conformance/extraction_market.zan"
+  },
+  "extraction_profile": {
+    "arc": true,
+    "out": "tests/conformance/extraction_profile.out",
+    "src": "tests/conformance/extraction_profile.zan"
+  },
+  "extraction_quests": {
+    "arc": true,
+    "out": "tests/conformance/extraction_quests.out",
+    "src": "tests/conformance/extraction_quests.zan"
+  },
+  "extraction_weapon_mods": {
+    "arc": true,
+    "out": "tests/conformance/extraction_weapon_mods.out",
+    "src": "tests/conformance/extraction_weapon_mods.zan"
+  },
+  "game_extraction_tycoon": {
+    "arc": true,
+    "out": "tests/conformance/game_extraction_tycoon.out",
+    "src": "tests/conformance/game_extraction_tycoon.zan"
+  }
+}

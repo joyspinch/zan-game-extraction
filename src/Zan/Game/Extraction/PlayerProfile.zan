@@ -101,7 +101,13 @@ public class PlayerProfile {
 
     // 读档；格式坏了返回 false（调用方用新档）。
     public bool FromJson(ItemCatalog cat, string text) {
-        JsonValue o = JsonValue.Parse(text);
+        if (text == null || text.Length == 0 || text.Length > 4194304) { return false; }
+        JsonValue o = null;
+        try {
+            o = JsonValue.Parse(text);
+        } catch (Exception _ex) {
+            return false;
+        }
         if (o == null || !o.IsObject()) { return false; }
         this.Money = o.Int("money", 0);
         if (this.Money < 0) { this.Money = 0; }

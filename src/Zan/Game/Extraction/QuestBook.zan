@@ -11,7 +11,9 @@ public class QuestBook {
     // 从与物品目录同一个 JSON 读 "quests": [{id,trader,title,desc,level,requires:[],obj:[{type,target,item,count,survive,text}],reward:{money,xp,rep,items:[[id,n]]}}]
     public static QuestBook Load(string json) {
         QuestBook b = new QuestBook();
-        JsonValue root = JsonValue.Parse(json);
+        if (json == null || json.Length == 0 || json.Length > 8388608) { return b; }
+        JsonValue root = null;
+        try { root = JsonValue.Parse(json); } catch (Exception _ex) { return b; }
         if (root == null || !root.IsObject()) { return b; }
         JsonValue arr = root.Get("quests");
         if (arr == null || !arr.IsArray()) { return b; }

@@ -8,7 +8,9 @@ public static class Traders {
     // 从与物品目录同一个 JSON 读 "traders": [{key,name,desc,sell,buy,cats:["weapon",..],stock:[ids]}]
     public static List<TraderDef> Load(string json) {
         List<TraderDef> list = new List<TraderDef>();
-        JsonValue root = JsonValue.Parse(json);
+        if (json == null || json.Length == 0 || json.Length > 8388608) { return list; }
+        JsonValue root = null;
+        try { root = JsonValue.Parse(json); } catch (Exception _ex) { return list; }
         if (root == null || !root.IsObject()) { return list; }
         JsonValue arr = root.Get("traders");
         if (arr == null || !arr.IsArray()) { return list; }

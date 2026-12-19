@@ -11,7 +11,9 @@ public static class Facilities {
     // 读 { "facilities": [...], "recipes": [...] }
     public static List<FacilityDef> LoadDefs(string json) {
         List<FacilityDef> list = new List<FacilityDef>();
-        JsonValue root = JsonValue.Parse(json);
+        if (json == null || json.Length == 0 || json.Length > 8388608) { return list; }
+        JsonValue root = null;
+        try { root = JsonValue.Parse(json); } catch (Exception _ex) { return list; }
         JsonValue fs = root != null ? root.Get("facilities") : null;
         if (fs == null || !fs.IsArray()) { return list; }
         for (int i = 0; i < fs.Count(); i = i + 1) {
@@ -38,7 +40,9 @@ public static class Facilities {
 
     public static List<RecipeDef> LoadRecipes(string json) {
         List<RecipeDef> list = new List<RecipeDef>();
-        JsonValue root = JsonValue.Parse(json);
+        if (json == null || json.Length == 0 || json.Length > 8388608) { return list; }
+        JsonValue root = null;
+        try { root = JsonValue.Parse(json); } catch (Exception _ex) { return list; }
         JsonValue rs = root != null ? root.Get("recipes") : null;
         if (rs == null || !rs.IsArray()) { return list; }
         for (int i = 0; i < rs.Count(); i = i + 1) {

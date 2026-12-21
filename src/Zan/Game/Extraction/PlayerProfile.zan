@@ -111,11 +111,8 @@ public class PlayerProfile {
         if (o == null || !o.IsObject()) { return false; }
         this.Money = o.Int("money", 0);
         if (this.Money < 0) { this.Money = 0; }
-        int sw = o.Int("stashW", this.Stash.W); int sh = o.Int("stashH", this.Stash.H);
-        if (sw < this.Stash.W) { sw = this.Stash.W; }
-        if (sh < this.Stash.H) { sh = this.Stash.H; }
-        if (sw > 64) { sw = 64; }
-        if (sh > 64) { sh = 64; }
+        int sw = System.Numerics.Math.Clamp(o.Int("stashW", this.Stash.W), this.Stash.W, 64);
+        int sh = System.Numerics.Math.Clamp(o.Int("stashH", this.Stash.H), this.Stash.H, 64);
         this.Stash = new GridInventory(sw, sh);
         ItemCodec.ReadGridInto(cat, o.Get("stash"), this.Stash);
         this.Kit = this.EmptyKit();
@@ -125,40 +122,32 @@ public class PlayerProfile {
         this.Earned = (long)o.Double("earned", 0.0);
         this.Xp = o.Int("xp", 0);
         this.RepKeys.Clear(); this.RepVals.Clear();
-        JsonValue rp = o.Get("rep");
-        if (rp != null && rp.IsObject()) { for (int i = 0; i < rp.Count(); i = i + 1) { string k = rp.KeyAt(i); this.RepKeys.Add(k); this.RepVals.Add(rp.Int(k, 0)); } }
+        JsonValue rp = o["rep"];
+        if (rp.IsObject()) { for (int i = 0; i < rp.Count(); i = i + 1) { string k = rp.KeyAt(i); this.RepKeys.Add(k); this.RepVals.Add(rp.Int(k, 0)); } }
         this.FlagKeys.Clear(); this.FlagVals.Clear();
-        JsonValue fl = o.Get("flags");
-        if (fl != null && fl.IsObject()) { for (int i = 0; i < fl.Count(); i = i + 1) { string k = fl.KeyAt(i); this.FlagKeys.Add(k); this.FlagVals.Add(fl.Int(k, 0)); } }
+        JsonValue fl = o["flags"];
+        if (fl.IsObject()) { for (int i = 0; i < fl.Count(); i = i + 1) { string k = fl.KeyAt(i); this.FlagKeys.Add(k); this.FlagVals.Add(fl.Int(k, 0)); } }
         this.Listings.Clear();
-        JsonValue ls = o.Get("listings");
-        if (ls != null && ls.IsArray()) {
-            for (int i = 0; i < ls.Count(); i = i + 1) {
-                JsonValue e = ls.At(i);
-                ItemStack it = ItemCodec.ReadItem(cat, e.Get("it"));
-                if (it == null) { continue; }
-                MarketListing l = new MarketListing();
-                l.Item = it;
-                int pr = e.Int("price", 0);
-                l.Price = pr > 0 ? pr : 0;
-                long listedAt = 0L;
-                long.TryParse(e.Str("at", "0"), out listedAt);
-                l.ListedAt = listedAt > 0L ? listedAt : 0L;
-                this.Listings.Add(l);
-            }
+        foreach (JsonValue e in o["listings"]) {
+            ItemStack it = ItemCodec.ReadItem(cat, e.Get("it"));
+            if (it == null) { continue; }
+            MarketListing l = new MarketListing();
+            l.Item = it;
+            int pr = e.Int("price", 0);
+            l.Price = pr > 0 ? pr : 0;
+            long listedAt = 0L;
+            long.TryParse(e.Str("at", "0"), out listedAt);
+            l.ListedAt = listedAt > 0L ? listedAt : 0L;
+            this.Listings.Add(l);
         }
         this.Quests.Clear();
-        JsonValue qs = o.Get("quests");
-        if (qs != null && qs.IsArray()) {
-            for (int i = 0; i < qs.Count(); i = i + 1) {
-                JsonValue e = qs.At(i);
-                JsonValue pr = e.Get("p");
-                int n = pr != null && pr.IsArray() ? pr.Count() : 0;
-                QuestState q = new QuestState(e.Str("id", ""), n);
-                q.Phase = e.Int("phase", 1);
-                for (int k = 0; k < n; k = k + 1) { q.Progress[k] = pr.At(k).AsInt(0); }
-                if (q.Id != "") { this.Quests.Add(q); }
-            }
+        foreach (JsonValue e in o["quests"]) {
+            JsonValue pr = e["p"];
+            int n = pr.IsArray() ? pr.Count() : 0;
+            QuestState q = new QuestState(e.Str("id", ""), n);
+            q.Phase = e.Int("phase", 1);
+            for (int k = 0; k < n; k = k + 1) { q.Progress[k] = pr[k].Int(); }
+            if (q.Id != "") { this.Quests.Add(q); }
         }
         return true;
     }

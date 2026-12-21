@@ -3,10 +3,8 @@ using System.Collections.Generic;
 
 namespace Zan.Game.Extraction;
 
-public interface IItemContainer { }
-
 // 网格背包：物品占 W×H 格，可 90° 旋转，同类可堆叠。
-public class GridInventory : IItemContainer {
+public class GridInventory {
     public int W;
     public int H;
     public List<ItemStack> Items;

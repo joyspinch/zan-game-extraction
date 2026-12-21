@@ -15,11 +15,7 @@ public class ItemStack {
     public int X;
     public int Y;
     public bool Rot;
-    private IItemContainer innerGrid;
-    public GridInventory Inner {
-        get { return (GridInventory)this.innerGrid; }
-        set { this.innerGrid = value; }
-    }  // 胸挂/背包 的内部格子
+    public GridInventory Inner;  // 胸挂/背包 的内部格子
     public ItemStack[] Mods;     // 武器：已装配件（按 ModSlot，可改装的武器才有）
     public bool Found;           // 容器中：是否已被搜出
 

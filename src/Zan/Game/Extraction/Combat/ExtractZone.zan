@@ -1,6 +1,7 @@
 using System;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Combat;
 
 // 搜打撤条件撤离点状态机（ExtractZone）。
 // 对应搜打撤游戏的核心博弈环节：

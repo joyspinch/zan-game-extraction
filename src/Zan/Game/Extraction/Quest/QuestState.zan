@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Zan.Json;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Quest;
 
 // 档案里的一条任务进度
 public class QuestState {

@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Combat;
 
 // 单个玩家的撤离读条：离开或换点即清零。
 public class ExtractProgress {

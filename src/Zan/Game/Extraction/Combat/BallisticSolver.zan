@@ -1,6 +1,7 @@
 using System;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Combat;
 
 // 穿甲弹道与防弹护甲解算器（BallisticSolver）。
 // 对应搜打撤游戏的核心攻防对抗逻辑：

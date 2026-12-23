@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Zan.Json;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Quest;
 
 // 商人：按物品价值打折买卖；只收自己经营的类别；货架上的物品无限供应。
 public class TraderDef {

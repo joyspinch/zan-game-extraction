@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Zan.Json;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Quest;
 
 // 任务目标
 //   kill    击杀 Target 标签（空 = 任意）Count 次；Survive=true 时只有撤离成功那局才算

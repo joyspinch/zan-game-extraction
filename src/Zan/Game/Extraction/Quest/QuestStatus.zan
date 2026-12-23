@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Zan.Json;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Quest;
 
 public static class QuestStatus {
     public const int Locked = 0;         // 等级 / 前置不够

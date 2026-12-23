@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Zan.Json;
+using Zan.Game.Extraction;
 
-namespace Zan.Game.Extraction;
+namespace Zan.Game.Extraction.Quest;
 
 public static class FleaMarket {
     public const double FeeRate = 0.06;      // 上架手续费（按挂价）

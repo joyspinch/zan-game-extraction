@@ -37,11 +37,12 @@ public class ItemCatalog {
     public bool Has(int id) { return this.defs.ContainsKey(id); }
     // 总是返回非空定义（未知 id 返回空白的 Fallback）。
     public ItemDef Get(int id) {
-        if (this.defs.ContainsKey(id)) { return this.defs[id]; }
+        ItemDef def = null;
+        if (this.defs.TryGetValue(id, out def)) { return def; }
         return this.Fallback;
     }
-    public LootTable Table(string key) { return this.tables.ContainsKey(key) ? this.tables[key] : null; }
-    public ContainerDef Container(string key) { return this.containers.ContainsKey(key) ? this.containers[key] : null; }
+    public LootTable Table(string key) { LootTable t = null; return this.tables.TryGetValue(key, out t) ? t : null; }
+    public ContainerDef Container(string key) { ContainerDef c = null; return this.containers.TryGetValue(key, out c) ? c : null; }
     public void AddTable(LootTable t) { this.tables[t.Key] = t; }
     public void AddContainer(ContainerDef c) { this.containers[c.Key] = c; }
 

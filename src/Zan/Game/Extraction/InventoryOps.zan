@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Zan.Game.Extraction;
 
 public static class InventoryOps {
-    public static GridInventory TargetGrid(Loadout lo, GridInventory container, int target) {
+    public static GridInventory? TargetGrid(Loadout lo, GridInventory container, int target) {
         if (target == InvTarget.Rig) { return lo.Rig(); }
         if (target == InvTarget.Pockets) { return lo.Pockets; }
         if (target == InvTarget.Bag) { return lo.Bag(); }
@@ -14,8 +14,8 @@ public static class InventoryOps {
     }
 
     // 在身上或打开的容器里找物品（只返回已搜出的）。
-    public static ItemStack Locate(Loadout lo, GridInventory container, int uid) {
-        ItemStack it = lo.Find(uid);
+    public static ItemStack? Locate(Loadout lo, GridInventory container, int uid) {
+        ItemStack? it = lo.Find(uid);
         if (it == null && container != null) { it = container.Find(uid); }
         if (it != null && !it.Found) { return null; }
         return it;
@@ -35,8 +35,8 @@ public static class InventoryOps {
     private static bool IsGridInsideItem(GridInventory g, ItemStack root) {
         if (g == null || root == null || root.Inner == null) { return false; }
         if (root.Inner == g) { return true; }
-        for (int i = 0; i < root.Inner.Items.Count; i = i + 1) {
-            if (IsGridInsideItem(g, root.Inner.Items[i])) { return true; }
+        for (int i = 0; i < root.Inner!.Items.Count; i = i + 1) {
+            if (IsGridInsideItem(g, root.Inner!.Items[i])) { return true; }
         }
         return false;
     }
@@ -57,10 +57,10 @@ public static class InventoryOps {
             }
             return true;
         }
-        GridInventory g = InventoryOps.TargetGrid(lo, container, target);
+        GridInventory? g = InventoryOps.TargetGrid(lo, container, target);
         if (g == null || IsGridInsideItem(g, it)) { return false; }
         // 堆叠合并
-        ItemStack under = g.At(x, y);
+        ItemStack? under = g.At(x, y);
         if (under != null && under != it && under.Def == it.Def && it.Def.Stack > 1) {
             int room = under.Def.Stack - under.Count;
             if (room <= 0) { return false; }
@@ -79,7 +79,7 @@ public static class InventoryOps {
     public static bool AttachMod(Loadout lo, GridInventory container, ItemStack weapon, ItemStack mod, List<ItemStack> displaced) {
         if (weapon == null || mod == null || !weapon.AcceptsMod(mod.Def)) { return false; }
         if (!InventoryOps.Detach(lo, container, mod)) { return false; }
-        int s = mod.Def.ModInfo.Slot;
+        int s = mod.Def.ModInfo!.Slot;
         ItemStack old = weapon.Mods[s];
         weapon.Mods[s] = mod;
         if (old != null && !lo.Add(old) && (container == null || !container.Insert(old))) {
@@ -97,7 +97,7 @@ public static class InventoryOps {
         if (weapon == null || weapon.Mods == null || slot < 0 || slot >= weapon.Mods.Length) { return false; }
         ItemStack m = weapon.Mods[slot];
         if (m == null) { return false; }
-        GridInventory g = InventoryOps.TargetGrid(lo, container, target);
+        GridInventory? g = InventoryOps.TargetGrid(lo, container, target);
         bool ok = g != null ? g.Insert(m) : lo.Add(m);
         if (!ok && container != null) { ok = container.Insert(m); }
         if (!ok) { return false; }

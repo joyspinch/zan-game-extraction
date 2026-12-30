@@ -10,11 +10,11 @@ public static class FleaMarket {
     public const double MaxRatio = 1.6;      // 挂价 / 公道价超过这个基本没人买
 
     // 公道价：物品价值（含配件、耐久、弹量）
-    public static int FairPrice(ItemStack it) { return Math.Max(1, it.TotalValue()); }
+    public static int FairPrice(ItemStack? it) { return Math.Max(1, it!.TotalValue()); }
     public static int Fee(int price) { return Math.Max(1, (int)(price * FeeRate + 0.5)); }
 
     // 挂单需要多久卖出（秒）：公道价 1 小时左右；便宜 3 成约 8 分钟；贵 4 成约 6 小时；超过上限返回 -1
-    public static long SellSeconds(ItemStack it, int price) {
+    public static long SellSeconds(ItemStack? it, int price) {
         double r = (double)price / FairPrice(it);
         if (r > MaxRatio) { return -1; }
         double sec = 3600.0 * Math.Pow(10.0, (r - 1.0) * 2.1);

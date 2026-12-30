@@ -29,8 +29,8 @@ public class ItemDef {
     public int GridW;           // 胸挂/背包自带格子
     public int GridH;
     public string Desc;
-    public ModStats ModInfo;    // 配件：属性（非配件为 null）
-    public bool[] ModSlots;     // 武器：可装哪些配件槽（null = 不能改装）
+    public ModStats? ModInfo; // 配件：属性（非配件为 null）
+    public bool[] ModSlots = new bool[0]; // 武器：可装哪些配件槽（null = 不能改装）
     public string Icon;         // 图标图片（相对素材目录，空 = 由 UI 按类别画占位）
     public string Model;        // 3D 模型名（掉落物/图标烘焙用，空 = 无）
 

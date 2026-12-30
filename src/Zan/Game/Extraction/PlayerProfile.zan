@@ -43,7 +43,7 @@ public class PlayerProfile {
         int i = this.RepKeys.IndexOf(trader);
         if (i >= 0) { this.RepVals[i] = this.RepVals[i] + v; } else { this.RepKeys.Add(trader); this.RepVals.Add(v); }
     }
-    public QuestState Quest(string id) {
+    public QuestState? Quest(string id) {
         for (int i = 0; i < this.Quests.Count; i = i + 1) { if (this.Quests[i].Id == id) { return this.Quests[i]; } }
         return null;
     }
@@ -103,7 +103,7 @@ public class PlayerProfile {
     // 读档；格式坏了返回 false（调用方用新档）。
     public bool FromJson(ItemCatalog cat, string text) {
         if (text == null || text.Length == 0 || text.Length > 4194304) { return false; }
-        JsonValue o = null;
+        JsonValue? o = null;
         try {
             o = JsonValue.Parse(text);
         } catch (Exception _ex) {
@@ -130,7 +130,7 @@ public class PlayerProfile {
         if (fl.IsObject()) { for (int i = 0; i < fl.Count(); i = i + 1) { string k = fl.KeyAt(i); this.FlagKeys.Add(k); this.FlagVals.Add(fl.Int(k, 0)); } }
         this.Listings.Clear();
         foreach (JsonValue e in o["listings"]) {
-            ItemStack it = ItemCodec.ReadItem(cat, e.Get("it"));
+            ItemStack? it = ItemCodec.ReadItem(cat, e.Get("it"));
             if (it == null) { continue; }
             MarketListing l = new MarketListing();
             l.Item = it;

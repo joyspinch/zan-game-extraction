@@ -12,7 +12,7 @@ public class GridInventory {
 
     public GridInventory(int w, int h) { this.W = w; this.H = h; this.Items = new List<ItemStack>(); this.LastTakenTier = -1; }
 
-    public ItemStack At(int x, int y) {
+    public ItemStack? At(int x, int y) {
         for (int i = 0; i < this.Items.Count; i = i + 1) {
             ItemStack it = this.Items[i];
             if (x >= it.X && x < it.X + it.W() && y >= it.Y && y < it.Y + it.H()) { return it; }
@@ -20,7 +20,7 @@ public class GridInventory {
         return null;
     }
 
-    public bool Fits(int iw, int ih, int x, int y, ItemStack ignore) {
+    public bool Fits(int iw, int ih, int x, int y, ItemStack? ignore) {
         if (x < 0 || y < 0 || x + iw > this.W || y + ih > this.H) { return false; }
         for (int i = 0; i < this.Items.Count; i = i + 1) {
             ItemStack it = this.Items[i];
@@ -32,7 +32,7 @@ public class GridInventory {
 
     // 自动放入：原子语义（放不下时绝不部分修改既有堆叠），先计算可堆叠余量与剩余件空位，
     // 确认可全部放下后再提交堆叠与落位；循环上界钳到 W-iw / H-ih 消除越界空转。
-    public bool Insert(ItemStack it) {
+    public bool Insert(ItemStack? it) {
         if (it == null) { return false; }
         int mergeRoom = 0;
         if (it.Def.Stack > 1) {
@@ -106,11 +106,11 @@ public class GridInventory {
     public bool Contains(ItemStack it) { return this.Items.Contains(it); }
     public void Remove(ItemStack it) { this.Items.Remove(it); }
 
-    public ItemStack Find(int uid) {
+    public ItemStack? Find(int uid) {
         for (int i = 0; i < this.Items.Count; i = i + 1) {
             ItemStack it = this.Items[i];
             if (it.Uid == uid) { return it; }
-            if (it.Inner != null) { ItemStack r = it.Inner.Find(uid); if (r != null) { return r; } }
+            if (it.Inner != null) { ItemStack? r = it.Inner!.Find(uid); if (r != null) { return r; } }
         }
         return null;
     }

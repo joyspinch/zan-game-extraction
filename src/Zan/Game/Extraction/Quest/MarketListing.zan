@@ -13,7 +13,7 @@ namespace Zan.Game.Extraction.Quest;
 // 时间全部用调用方给的 Unix 秒，便于测试与跨会话（离线期间的成交在下次打开时结算）。
 // ---------------------------------------------------------------
 public class MarketListing {
-    public ItemStack Item;
+    public ItemStack? Item;
     public int Price;
     public long ListedAt;             // Unix 秒
 }

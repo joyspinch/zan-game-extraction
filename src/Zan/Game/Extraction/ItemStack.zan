@@ -15,8 +15,8 @@ public class ItemStack {
     public int X;
     public int Y;
     public bool Rot;
-    public GridInventory Inner;  // 胸挂/背包 的内部格子
-    public ItemStack[] Mods;     // 武器：已装配件（按 ModSlot，可改装的武器才有）
+    public GridInventory? Inner; // 胸挂/背包 的内部格子
+    public ItemStack[] Mods = new ItemStack[0]; // 武器：已装配件（按 ModSlot，可改装的武器才有）
     public bool Found;           // 容器中：是否已被搜出
 
     public ItemStack(ItemDef d, int uid) {
@@ -32,8 +32,8 @@ public class ItemStack {
     }
 
     public bool AcceptsMod(ItemDef mod) {
-        if (this.Mods == null || mod.ModInfo == null || mod.ModInfo.Slot < 0) { return false; }
-        return this.Def.ModSlots[mod.ModInfo.Slot];
+        if (this.Mods == null || mod.ModInfo == null || mod.ModInfo!.Slot < 0) { return false; }
+        return this.Def.ModSlots[mod.ModInfo!.Slot];
     }
 
     // 已装配件的合计属性（倍率相乘，加成相加；瞄具取放大倍率）。
@@ -43,10 +43,10 @@ public class ItemStack {
         for (int i = 0; i < this.Mods.Length; i = i + 1) {
             ItemStack m = this.Mods[i];
             if (m == null || m.Def.ModInfo == null) { continue; }
-            ModStats s = m.Def.ModInfo;
-            t.Recoil = t.Recoil * s.Recoil; t.Spread = t.Spread * s.Spread; t.Ads = t.Ads * s.Ads;
-            t.Noise = t.Noise * s.Noise; t.Move = t.Move * s.Move; t.MagBonus = t.MagBonus + s.MagBonus;
-            if (s.Zoom > 0.0f) { t.Zoom = s.Zoom; }
+            ModStats? s = m.Def.ModInfo;
+            t.Recoil = t.Recoil * s!.Recoil; t.Spread = t.Spread * s!.Spread; t.Ads = t.Ads * s!.Ads;
+            t.Noise = t.Noise * s!.Noise; t.Move = t.Move * s!.Move; t.MagBonus = t.MagBonus + s!.MagBonus;
+            if (s!.Zoom > 0.0f) { t.Zoom = s!.Zoom; }
         }
         return t;
     }
@@ -64,7 +64,7 @@ public class ItemStack {
     // 总价值（含内部格子）。
     public int TotalValue() {
         int v = this.SelfValue();
-        if (this.Inner != null) { v = v + this.Inner.Value(); }
+        if (this.Inner != null) { v = v + this.Inner!.Value(); }
         if (this.Mods != null) { for (int i = 0; i < this.Mods.Length; i = i + 1) { if (this.Mods[i] != null) { v = v + this.Mods[i].SelfValue(); } } }
         return v;
     }

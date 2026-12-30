@@ -7,35 +7,35 @@ namespace Zan.Game.Extraction;
 // 局外存档：物品 / 网格 / 配装的 JSON 序列化（递归保存胸挂、背包的内部格子）。
 // 读档时按物品 id 从目录重建定义并分配新 uid；目录里已删除的物品会被丢弃。
 public static class ItemCodec {
-    public static JsonValue Item(ItemStack it) { return ItemCodec.Item(it, false); }
+    public static JsonValue Item(ItemStack? it) { return ItemCodec.Item(it, false); }
 
     // withUid：联机同步用，带上权威侧的物品 uid（存档不带）；ReadItem 见到 uid 就沿用。
-    public static JsonValue Item(ItemStack it, bool withUid) {
+    public static JsonValue Item(ItemStack? it, bool withUid) {
         JsonValue o = JsonValue.NewObject();
-        o.PutInt("id", it.Def.Id);
-        if (withUid) { o.PutInt("uid", it.Uid); }
-        if (it.Count != 1) { o.PutInt("n", it.Count); }
-        if (it.Def.Durability > 0) { o.PutDouble("dur", it.Dur); }
-        if (it.Def.Category == ItemCategory.Weapon) { o.PutInt("ld", it.Loaded); o.PutInt("at", it.AmmoTier); }
-        if (it.Def.Uses > 1) { o.PutInt("u", it.UsesLeft); }
-        o.PutInt("x", it.X); o.PutInt("y", it.Y);
-        if (it.Rot) { o.PutBool("r", true); }
-        if (it.Inner != null && it.Inner.Items.Count > 0) { o.Put("in", ItemCodec.Grid(it.Inner, withUid)); }
-        if (it.Mods != null) {
+        o.PutInt("id", it!.Def.Id);
+        if (withUid) { o.PutInt("uid", it!.Uid); }
+        if (it!.Count != 1) { o.PutInt("n", it!.Count); }
+        if (it!.Def.Durability > 0) { o.PutDouble("dur", it!.Dur); }
+        if (it!.Def.Category == ItemCategory.Weapon) { o.PutInt("ld", it!.Loaded); o.PutInt("at", it!.AmmoTier); }
+        if (it!.Def.Uses > 1) { o.PutInt("u", it!.UsesLeft); }
+        o.PutInt("x", it!.X); o.PutInt("y", it!.Y);
+        if (it!.Rot) { o.PutBool("r", true); }
+        if (it!.Inner != null && it!.Inner!.Items.Count > 0) { o.Put("in", ItemCodec.Grid(it!.Inner, withUid)); }
+        if (it!.Mods != null) {
             JsonValue ms = JsonValue.NewArray(); bool any = false;
-            for (int i = 0; i < it.Mods.Length; i = i + 1) {
-                if (it.Mods[i] == null) { ms.Append(JsonValue.NullVal); } else { ms.Append(ItemCodec.Item(it.Mods[i], withUid)); any = true; }
+            for (int i = 0; i < it!.Mods.Length; i = i + 1) {
+                if (it!.Mods[i] == null) { ms.Append(JsonValue.NullVal); } else { ms.Append(ItemCodec.Item(it!.Mods[i], withUid)); any = true; }
             }
             if (any) { o.Put("mods", ms); }
         }
         return o;
     }
 
-    public static ItemStack ReadItem(ItemCatalog cat, JsonValue o) {
+    public static ItemStack? ReadItem(ItemCatalog cat, JsonValue o) {
         return ItemCodec.ReadItemDepth(cat, o, 0);
     }
 
-    private static ItemStack ReadItemDepth(ItemCatalog cat, JsonValue o, int depth) {
+    private static ItemStack? ReadItemDepth(ItemCatalog cat, JsonValue o, int depth) {
         if (depth >= 16 || o == null || !o.IsObject()) { return null; }
         int id = o.Int("id", 0);
         if (!cat.Has(id)) { return null; }
@@ -75,17 +75,17 @@ public static class ItemCodec {
         JsonValue mods = o.Get("mods");
         if (mods != null && mods.IsArray() && it.Mods != null) {
             for (int i = 0; i < mods.Count() && i < it.Mods.Length; i = i + 1) {
-                ItemStack m = ItemCodec.ReadItemDepth(cat, mods.At(i), depth + 1);
-                if (m != null && it.AcceptsMod(m.Def) && m.Def.ModInfo.Slot == i) { it.Mods[i] = m; }
+                ItemStack? m = ItemCodec.ReadItemDepth(cat, mods.At(i), depth + 1);
+                if (m != null && it.AcceptsMod(m.Def) && m.Def.ModInfo!.Slot == i) { it.Mods[i] = m; }
             }
         }
         return it;
     }
 
-    public static JsonValue Grid(GridInventory g) { return ItemCodec.Grid(g, false); }
-    public static JsonValue Grid(GridInventory g, bool withUid) {
+    public static JsonValue Grid(GridInventory? g) { return ItemCodec.Grid(g, false); }
+    public static JsonValue Grid(GridInventory? g, bool withUid) {
         JsonValue a = JsonValue.NewArray();
-        for (int i = 0; i < g.Items.Count; i = i + 1) { a.Append(ItemCodec.Item(g.Items[i], withUid)); }
+        for (int i = 0; i < g!.Items.Count; i = i + 1) { a.Append(ItemCodec.Item(g!.Items[i], withUid)); }
         return a;
     }
 
@@ -94,13 +94,13 @@ public static class ItemCodec {
         return ItemCodec.ReadGridIntoDepth(cat, arr, g, 0);
     }
 
-    private static int ReadGridIntoDepth(ItemCatalog cat, JsonValue arr, GridInventory g, int depth) {
+    private static int ReadGridIntoDepth(ItemCatalog cat, JsonValue arr, GridInventory? g, int depth) {
         int lost = 0;
         if (depth >= 16 || arr == null || !arr.IsArray()) { return 0; }
         for (int i = 0; i < arr.Count(); i = i + 1) {
-            ItemStack it = ItemCodec.ReadItemDepth(cat, arr.At(i), depth + 1);
+            ItemStack? it = ItemCodec.ReadItemDepth(cat, arr.At(i), depth + 1);
             if (it == null) { lost = lost + 1; continue; }
-            if (!g.PlaceAt(it, it.X, it.Y, it.Rot) && !g.Insert(it)) { lost = lost + 1; }
+            if (!g!.PlaceAt(it, it.X, it.Y, it.Rot) && !g!.Insert(it)) { lost = lost + 1; }
         }
         return lost;
     }
@@ -123,7 +123,7 @@ public static class ItemCodec {
         JsonValue eq = o.Get("equip");
         if (eq != null && eq.IsArray()) {
             for (int s = 0; s < EquipSlot.Count && s < eq.Count(); s = s + 1) {
-                ItemStack it = ItemCodec.ReadItem(cat, eq.At(s));
+                ItemStack? it = ItemCodec.ReadItem(cat, eq.At(s));
                 v.Equip[s] = (it != null && Loadout.Accepts(s, it.Def)) ? it : null;
             }
         }

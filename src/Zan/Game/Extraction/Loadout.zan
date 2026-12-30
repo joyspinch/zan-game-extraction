@@ -17,15 +17,15 @@ public class Loadout {
         this.LastTakenTier = -1;
     }
 
-    public GridInventory Rig() { ItemStack e = this.Equip[EquipSlot.Rig]; return e != null ? e.Inner : null; }
-    public GridInventory Bag() { ItemStack e = this.Equip[EquipSlot.Bag]; return e != null ? e.Inner : null; }
+    public GridInventory? Rig() { ItemStack e = this.Equip[EquipSlot.Rig]; return e != null ? e.Inner : null; }
+    public GridInventory? Bag() { ItemStack e = this.Equip[EquipSlot.Bag]; return e != null ? e.Inner : null; }
 
     // 普通存放区（胸挂 → 口袋 → 背包），不含安全箱。
-    public List<GridInventory> Grids() {
+    public List<GridInventory>? Grids() {
         List<GridInventory> g = new List<GridInventory>();
-        GridInventory r = this.Rig(); if (r != null) { g.Add(r); }
+        GridInventory? r = this.Rig(); if (r != null) { g.Add(r); }
         g.Add(this.Pockets);
-        GridInventory b = this.Bag(); if (b != null) { g.Add(b); }
+        GridInventory? b = this.Bag(); if (b != null) { g.Add(b); }
         return g;
     }
 
@@ -50,10 +50,10 @@ public class Loadout {
         int s = Loadout.SlotFor(it.Def);
         if (s >= 0 && this.Equip[s] == null) { this.Equip[s] = it; return true; }
         if (s == EquipSlot.Secondary && this.Equip[EquipSlot.Primary] == null) { this.Equip[EquipSlot.Primary] = it; return true; }
-        GridInventory rig = this.Rig();
+        GridInventory? rig = this.Rig();
         if (rig != null && rig.Insert(it)) { return true; }
         if (this.Pockets.Insert(it)) { return true; }
-        GridInventory bag = this.Bag();
+        GridInventory? bag = this.Bag();
         return bag != null && bag.Insert(it);
     }
 
@@ -62,14 +62,14 @@ public class Loadout {
         return false;
     }
 
-    public ItemStack Find(int uid) {
+    public ItemStack? Find(int uid) {
         for (int s = 0; s < EquipSlot.Count; s = s + 1) {
             ItemStack e = this.Equip[s];
             if (e == null) { continue; }
             if (e.Uid == uid) { return e; }
-            if (e.Inner != null) { ItemStack r = e.Inner.Find(uid); if (r != null) { return r; } }
+            if (e.Inner != null) { ItemStack? r = e.Inner!.Find(uid); if (r != null) { return r; } }
         }
-        ItemStack a = this.Pockets.Find(uid);
+        ItemStack? a = this.Pockets.Find(uid);
         if (a != null) { return a; }
         return this.Pouch.Find(uid);
     }
@@ -78,7 +78,7 @@ public class Loadout {
         for (int s = 0; s < EquipSlot.Count; s = s + 1) {
             ItemStack e = this.Equip[s];
             if (e == it) { this.Equip[s] = null; return true; }
-            if (e != null && e.Inner != null && e.Inner.Contains(it)) { e.Inner.Remove(it); return true; }
+            if (e != null && e.Inner != null && e.Inner!.Contains(it)) { e.Inner!.Remove(it); return true; }
         }
         if (this.Pockets.Contains(it)) { this.Pockets.Remove(it); return true; }
         if (this.Pouch.Contains(it)) { this.Pouch.Remove(it); return true; }
@@ -93,15 +93,15 @@ public class Loadout {
 
     public int CountAmmo(int caliber) {
         int n = this.Pouch.CountAmmo(caliber);
-        GridInventory rig = this.Rig();
+        GridInventory? rig = this.Rig();
         if (rig != null) { n = n + rig.CountAmmo(caliber); }
         n = n + this.Pockets.CountAmmo(caliber);
-        GridInventory bag = this.Bag();
+        GridInventory? bag = this.Bag();
         if (bag != null) { n = n + bag.CountAmmo(caliber); }
         return n;
     }
 
-    private int TakeAmmoFrom(GridInventory g, int caliber, int need, int prefTier) {
+    private int TakeAmmoFrom(GridInventory? g, int caliber, int need, int prefTier) {
         if (g == null || need <= 0) { return 0; }
         int got = g.TakeAmmo(caliber, need, this.LastTakenTier >= 0 ? this.LastTakenTier : prefTier, this.LastTakenTier);
         if (got > 0) { this.LastTakenTier = g.LastTakenTier; }
@@ -113,12 +113,12 @@ public class Loadout {
         int got = 0;
         got = got + this.TakeAmmoFrom(this.Rig(), caliber, need - got, prefTier);
         if (got < need) { got = got + this.TakeAmmoFrom(this.Pockets, caliber, need - got, prefTier); }
-        if (got < need) { got = got + this.TakeAmmoFrom(this.Bag(), caliber, need - got, prefTier); }
+        if (got < need) { got = got + this.TakeAmmoFrom(this.Bag!(), caliber, need - got, prefTier); }
         if (got < need) { got = got + this.TakeAmmoFrom(this.Pouch, caliber, need - got, prefTier); }
         return got;
     }
 
-    private static ItemStack ScanBestMed(GridInventory g, bool needBleed, ItemStack best) {
+    private static ItemStack? ScanBestMed(GridInventory? g, bool needBleed, ItemStack? best) {
         if (g == null) { return best; }
         for (int k = 0; k < g.Items.Count; k = k + 1) {
             ItemStack it = g.Items[k];
@@ -130,12 +130,12 @@ public class Loadout {
     }
 
     // 第一件能用的医疗品：needBleed 时只找能止血的（用时最短），否则找回血最多的（零 List 分配）。
-    public ItemStack FirstMed(bool needBleed) {
-        ItemStack best = null;
+    public ItemStack? FirstMed(bool needBleed) {
+        ItemStack? best = null;
         best = Loadout.ScanBestMed(this.Rig(), needBleed, best);
-        best = Loadout.ScanBestMed(this.Pockets, needBleed, best);
-        best = Loadout.ScanBestMed(this.Bag(), needBleed, best);
-        best = Loadout.ScanBestMed(this.Pouch, needBleed, best);
+        best = Loadout.ScanBestMed(this.Pockets, needBleed, best!);
+        best = Loadout.ScanBestMed(this.Bag!(), needBleed, best!);
+        best = Loadout.ScanBestMed(this.Pouch, needBleed, best!);
         return best;
     }
 
@@ -145,7 +145,7 @@ public class Loadout {
             ItemStack e = this.Equip[s];
             if (e == null) { continue; }
             output.Add(e);
-            if (e.Inner != null) { for (int k = 0; k < e.Inner.Items.Count; k = k + 1) { output.Add(e.Inner.Items[k]); } }
+            if (e.Inner != null) { for (int k = 0; k < e.Inner!.Items.Count; k = k + 1) { output.Add(e.Inner!.Items[k]); } }
         }
         for (int k = 0; k < this.Pockets.Items.Count; k = k + 1) { output.Add(this.Pockets.Items[k]); }
         for (int k = 0; k < this.Pouch.Items.Count; k = k + 1) { output.Add(this.Pouch.Items[k]); }
@@ -155,9 +155,9 @@ public class Loadout {
     public float Fullness() {
         int cells = this.Pockets.W * this.Pockets.H;
         int used = this.Pockets.UsedCells();
-        GridInventory rig = this.Rig();
+        GridInventory? rig = this.Rig();
         if (rig != null) { cells = cells + rig.W * rig.H; used = used + rig.UsedCells(); }
-        GridInventory bag = this.Bag();
+        GridInventory? bag = this.Bag();
         if (bag != null) { cells = cells + bag.W * bag.H; used = used + bag.UsedCells(); }
         return cells == 0 ? 0.0f : (float)used / cells;
     }

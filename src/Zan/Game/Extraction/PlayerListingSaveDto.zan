@@ -1,0 +1,14 @@
+using Zan.Json;
+
+namespace Zan.Game.Extraction;
+
+public class PlayerListingSaveDto {
+    [JsonProperty("it")]
+    public JsonValue? Item = null;
+
+    [JsonProperty("price")]
+    public int Price = 0;
+
+    [JsonProperty("at")]
+    public string ListedAt = "0";
+}

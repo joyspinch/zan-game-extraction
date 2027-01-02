@@ -1,0 +1,54 @@
+using System.Collections.Generic;
+using Zan.Json;
+
+namespace Zan.Game.Extraction;
+
+public class PlayerProfileSaveDto {
+    [JsonProperty("v")]
+    public int Version = 1;
+
+    [JsonProperty("money")]
+    public int Money = 0;
+
+    [JsonProperty("stashW")]
+    public int StashW = 0;
+
+    [JsonProperty("stashH")]
+    public int StashH = 0;
+
+    [JsonProperty("stash")]
+    public JsonValue? Stash = null;
+
+    [JsonProperty("kit")]
+    public JsonValue? Kit = null;
+
+    [JsonProperty("raids")]
+    public int Raids = 0;
+
+    [JsonProperty("extracts")]
+    public int Extracts = 0;
+
+    [JsonProperty("deaths")]
+    public int Deaths = 0;
+
+    [JsonProperty("kills")]
+    public int Kills = 0;
+
+    [JsonProperty("earned")]
+    public double Earned = 0.0;
+
+    [JsonProperty("xp")]
+    public int Xp = 0;
+
+    [JsonProperty("rep")]
+    public Dictionary<string, int> Rep = new Dictionary<string, int>();
+
+    [JsonProperty("quests")]
+    public List<PlayerQuestSaveDto> Quests = new List<PlayerQuestSaveDto>();
+
+    [JsonProperty("flags")]
+    public Dictionary<string, int> Flags = new Dictionary<string, int>();
+
+    [JsonProperty("listings")]
+    public List<PlayerListingSaveDto> Listings = new List<PlayerListingSaveDto>();
+}

@@ -1,0 +1,15 @@
+using System.Collections.Generic;
+using Zan.Json;
+
+namespace Zan.Game.Extraction;
+
+public class PlayerQuestSaveDto {
+    [JsonProperty("id")]
+    public string Id = "";
+
+    [JsonProperty("phase")]
+    public int Phase = 1;
+
+    [JsonProperty("p")]
+    public List<int> Progress = new List<int>();
+}

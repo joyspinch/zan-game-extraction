@@ -60,95 +60,110 @@ public class PlayerProfile {
     public Loadout EmptyKit() { return new Loadout(this.PocketW, this.PocketH, this.PouchW, this.PouchH); }
 
     public string ToJson() {
-        JsonValue o = JsonValue.NewObject();
-        o.PutInt("v", 1);
-        o.PutInt("money", this.Money);
-        o.PutInt("stashW", this.Stash.W); o.PutInt("stashH", this.Stash.H);
-        o.Put("stash", ItemCodec.Grid(this.Stash));
-        o.Put("kit", ItemCodec.LoadoutJson(this.Kit));
-        o.PutInt("raids", this.Raids); o.PutInt("extracts", this.Extracts);
-        o.PutInt("deaths", this.Deaths); o.PutInt("kills", this.Kills);
-        o.PutDouble("earned", (double)this.Earned);
-        o.PutInt("xp", this.Xp);
-        JsonValue rp = JsonValue.NewObject();
-        for (int i = 0; i < this.RepKeys.Count; i = i + 1) { rp.PutInt(this.RepKeys[i], this.RepVals[i]); }
-        o.Put("rep", rp);
-        JsonValue qs = JsonValue.NewArray();
+        PlayerProfileSaveDto dto = new PlayerProfileSaveDto();
+        dto.Version = 1;
+        dto.Money = this.Money;
+        dto.StashW = this.Stash.W;
+        dto.StashH = this.Stash.H;
+        dto.Stash = ItemCodec.Grid(this.Stash);
+        dto.Kit = ItemCodec.LoadoutJson(this.Kit);
+        dto.Raids = this.Raids;
+        dto.Extracts = this.Extracts;
+        dto.Deaths = this.Deaths;
+        dto.Kills = this.Kills;
+        dto.Earned = (double)this.Earned;
+        dto.Xp = this.Xp;
+        for (int i = 0; i < this.RepKeys.Count; i = i + 1) {
+            dto.Rep[this.RepKeys[i]] = this.RepVals[i];
+        }
         for (int i = 0; i < this.Quests.Count; i = i + 1) {
             QuestState q = this.Quests[i];
-            JsonValue e = JsonValue.NewObject();
-            e.PutStr("id", q.Id); e.PutInt("phase", q.Phase);
-            JsonValue pr = JsonValue.NewArray();
-            for (int k = 0; k < q.Progress.Length; k = k + 1) { pr.Append(JsonValue.NewInt(q.Progress[k])); }
-            e.Put("p", pr);
-            qs.Append(e);
+            PlayerQuestSaveDto qd = new PlayerQuestSaveDto();
+            qd.Id = q.Id;
+            qd.Phase = q.Phase;
+            for (int k = 0; k < q.Progress.Length; k = k + 1) { qd.Progress.Add(q.Progress[k]); }
+            dto.Quests.Add(qd);
         }
-        o.Put("quests", qs);
-        JsonValue fl = JsonValue.NewObject();
-        for (int i = 0; i < this.FlagKeys.Count; i = i + 1) { fl.PutInt(this.FlagKeys[i], this.FlagVals[i]); }
-        o.Put("flags", fl);
-        JsonValue ls = JsonValue.NewArray();
+        for (int i = 0; i < this.FlagKeys.Count; i = i + 1) {
+            dto.Flags[this.FlagKeys[i]] = this.FlagVals[i];
+        }
         for (int i = 0; i < this.Listings.Count; i = i + 1) {
             MarketListing l = this.Listings[i];
-            JsonValue e = JsonValue.NewObject();
-            e.Put("it", ItemCodec.Item(l.Item));
-            e.PutInt("price", l.Price);
-            e.PutStr("at", l.ListedAt.ToString());
-            ls.Append(e);
+            PlayerListingSaveDto ld = new PlayerListingSaveDto();
+            ld.Item = ItemCodec.Item(l.Item);
+            ld.Price = l.Price;
+            ld.ListedAt = l.ListedAt.ToString();
+            dto.Listings.Add(ld);
         }
-        o.Put("listings", ls);
-        return o.ToJson();
+        return Json.Serialize(dto);
     }
 
     // 读档；格式坏了返回 false（调用方用新档）。
     public bool FromJson(ItemCatalog cat, string text) {
         if (text == null || text.Length == 0 || text.Length > 4194304) { return false; }
-        JsonValue? o = null;
+        PlayerProfileSaveDto? dto = null;
         try {
-            o = JsonValue.Parse(text);
+            dto = Json.Deserialize<PlayerProfileSaveDto>(text);
         } catch (Exception _ex) {
             return false;
         }
-        if (o == null || !o.IsObject()) { return false; }
-        this.Money = o.Int("money", 0);
-        if (this.Money < 0) { this.Money = 0; }
-        int sw = System.Numerics.Math.Clamp(o.Int("stashW", this.Stash.W), this.Stash.W, 64);
-        int sh = System.Numerics.Math.Clamp(o.Int("stashH", this.Stash.H), this.Stash.H, 64);
+        if (dto == null) { return false; }
+        this.Money = dto.Money < 0 ? 0 : dto.Money;
+        int rawSw = dto.StashW > 0 ? dto.StashW : this.Stash.W;
+        int rawSh = dto.StashH > 0 ? dto.StashH : this.Stash.H;
+        int sw = System.Numerics.Math.Clamp(rawSw, this.Stash.W, 64);
+        int sh = System.Numerics.Math.Clamp(rawSh, this.Stash.H, 64);
         this.Stash = new GridInventory(sw, sh);
-        ItemCodec.ReadGridInto(cat, o.Get("stash"), this.Stash);
+        if (dto.Stash != null) { ItemCodec.ReadGridInto(cat, dto.Stash!, this.Stash); }
         this.Kit = this.EmptyKit();
-        ItemCodec.ReadLoadoutInto(cat, o.Get("kit"), this.Kit);
-        this.Raids = o.Int("raids", 0); this.Extracts = o.Int("extracts", 0);
-        this.Deaths = o.Int("deaths", 0); this.Kills = o.Int("kills", 0);
-        this.Earned = (long)o.Double("earned", 0.0);
-        this.Xp = o.Int("xp", 0);
+        if (dto.Kit != null) { ItemCodec.ReadLoadoutInto(cat, dto.Kit!, this.Kit); }
+        this.Raids = dto.Raids;
+        this.Extracts = dto.Extracts;
+        this.Deaths = dto.Deaths;
+        this.Kills = dto.Kills;
+        this.Earned = (long)dto.Earned;
+        this.Xp = dto.Xp;
         this.RepKeys.Clear(); this.RepVals.Clear();
-        JsonValue rp = o["rep"];
-        if (rp.IsObject()) { for (int i = 0; i < rp.Count(); i = i + 1) { string k = rp.KeyAt(i); this.RepKeys.Add(k); this.RepVals.Add(rp.Int(k, 0)); } }
+        if (dto.Rep != null) {
+            foreach (string k in dto.Rep) {
+                this.RepKeys.Add(k);
+                this.RepVals.Add(dto.Rep[k]);
+            }
+        }
         this.FlagKeys.Clear(); this.FlagVals.Clear();
-        JsonValue fl = o["flags"];
-        if (fl.IsObject()) { for (int i = 0; i < fl.Count(); i = i + 1) { string k = fl.KeyAt(i); this.FlagKeys.Add(k); this.FlagVals.Add(fl.Int(k, 0)); } }
+        if (dto.Flags != null) {
+            foreach (string k in dto.Flags) {
+                this.FlagKeys.Add(k);
+                this.FlagVals.Add(dto.Flags[k]);
+            }
+        }
         this.Listings.Clear();
-        foreach (JsonValue e in o["listings"]) {
-            ItemStack? it = ItemCodec.ReadItem(cat, e.Get("it"));
-            if (it == null) { continue; }
-            MarketListing l = new MarketListing();
-            l.Item = it;
-            int pr = e.Int("price", 0);
-            l.Price = pr > 0 ? pr : 0;
-            long listedAt = 0L;
-            long.TryParse(e.Str("at", "0"), out listedAt);
-            l.ListedAt = listedAt > 0L ? listedAt : 0L;
-            this.Listings.Add(l);
+        if (dto.Listings != null) {
+            for (int i = 0; i < dto.Listings.Count; i = i + 1) {
+                PlayerListingSaveDto ld = dto.Listings[i];
+                if (ld == null || ld.Item == null) { continue; }
+                ItemStack? it = ItemCodec.ReadItem(cat, ld.Item!);
+                if (it == null) { continue; }
+                MarketListing l = new MarketListing();
+                l.Item = it;
+                l.Price = ld.Price > 0 ? ld.Price : 0;
+                long listedAt = 0L;
+                if (ld.ListedAt != null) { long.TryParse(ld.ListedAt, out listedAt); }
+                l.ListedAt = listedAt > 0L ? listedAt : 0L;
+                this.Listings.Add(l);
+            }
         }
         this.Quests.Clear();
-        foreach (JsonValue e in o["quests"]) {
-            JsonValue pr = e["p"];
-            int n = pr.IsArray() ? pr.Count() : 0;
-            QuestState q = new QuestState(e.Str("id", ""), n);
-            q.Phase = e.Int("phase", 1);
-            for (int k = 0; k < n; k = k + 1) { q.Progress[k] = pr[k].Int(); }
-            if (q.Id != "") { this.Quests.Add(q); }
+        if (dto.Quests != null) {
+            for (int i = 0; i < dto.Quests.Count; i = i + 1) {
+                PlayerQuestSaveDto qd = dto.Quests[i];
+                if (qd == null || qd.Id == null || qd.Id == "") { continue; }
+                int n = qd.Progress != null ? qd.Progress.Count : 0;
+                QuestState q = new QuestState(qd.Id, n);
+                q.Phase = qd.Phase;
+                for (int k = 0; k < n; k = k + 1) { q.Progress[k] = qd.Progress![k]; }
+                this.Quests.Add(q);
+            }
         }
         return true;
     }
